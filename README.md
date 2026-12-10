@@ -16,6 +16,8 @@ npx 21yunbox-china-optimizer init
 - **Workers:** the `build` command in `wrangler.jsonc` or `wrangler.toml`. `wrangler deploy` runs it on every deploy.
 - **Pages, and Workers on the Cloudflare Vite plugin:** the `build` script in `package.json`.
 
+If you use Cloudflare's Worker Previews, your Wrangler configuration needs a `previews` block. Without it, preview builds stop before this step runs.
+
 Then get started on the web with your origin domain and email: https://app.21cloudbox.com/connect/cloudflare/
 
 If you work with an AI coding agent, it can follow [our instructions for AI agents](https://www.21cloudbox.com/ai-agents.html) to do both steps; you confirm by email.
@@ -24,7 +26,7 @@ Good to know: a person from our team replies within 24–48 hours. The ICP filin
 
 ## What it sends
 
-Only the project ID that `init` created and the package version. The answer carries the request's status and dates, never your contact details. Local builds, `wrangler dev` and preview deploys don't look anything up.
+Only the project ID that `init` created and the package version. The answer carries the request's status and dates, never your contact details. Local builds, `wrangler dev` and Workers preview deploys don't look anything up. Cloudflare Pages doesn't mark which builds are previews, so Pages previews show the status too.
 
 | Variable | Default | What it does |
 |---|---|---|

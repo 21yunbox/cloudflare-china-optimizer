@@ -1,6 +1,6 @@
 {
   "name": "@21yunbox/cloudflare-china-optimizer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shows your 21YunBox China Optimizer status in each Cloudflare Pages or Workers deploy. We handle the ICP filing, and the 21YunBox Optimizer delivers your site.",
   "bin": {
     "21yunbox-china-optimizer": "bin/21yunbox-china-optimizer.js"
@@ -29,6 +29,14 @@
   ],
   "author": "21YunBox Team <hello@21yunbox.com> (https://www.21cloudbox.com)",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/21yunbox/cloudflare-china-optimizer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/21yunbox/cloudflare-china-optimizer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/21yunbox/cloudflare-china-optimizer/issues"
+  },
   "engines": {
     "node": ">=18.0.0"
   },
