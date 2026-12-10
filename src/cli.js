@@ -9,6 +9,7 @@
 // 跑在 build 裡的那一步永遠 exit 0：查不到、逾時、我們自己的程式出錯，都只印一行「Your deploy isn't affected.」。
 'use strict'
 
+const { wranglerSubcommand } = require('./ancestry')
 const project = require('./project')
 const summary = require('./summary')
 const { lookupStatus } = require('./lookup')
@@ -22,13 +23,21 @@ function inCi(env = process.env) {
 
 /**
  * 不是正式部署嗎（跟 Netlify 版一樣，預設只在正式部署印）：
- *   ‧ wrangler 跑 [build] 時設 WRANGLER_COMMAND＝dev、deploy、versions upload、types；只有 deploy 是正式部署
- *   ‧ Pages：PAGES_ENVIRONMENT=preview（Cloudflare 文件沒寫，wrangler 原始碼說是 Pages CI 設的）。沒有就當正式，照印
- * 分不出來的（Pages 沒這個變數、GitHub Actions）一律照印：寧可預覽也印，不要正式部署漏掉。
+ *   ‧ wrangler 跑 [build] 時設 WRANGLER_COMMAND＝dev、deploy、versions upload、types；deploy 以外都不是正式部署
+ *   ‧ 但 Workers Builds 的預覽版用 `wrangler preview`，WRANGLER_COMMAND 一樣是 deploy（2026-12-10 實測），
+ *     只能往上看是哪個 wrangler 子指令帶起來的（ancestry.js；只在 Linux 讀得到）
+ *   ‧ Pages：PAGES_ENVIRONMENT=preview。2026-12-10 實測 Pages CI 在 build 指令裡沒有設它，正式、預覽都沒有，
+ *     所以 Pages 的預覽版現在分不出來，照印；留著這一條，以後 Cloudflare 設了就自動生效
+ * 分不出來的（Pages、GitHub Actions）一律照印：寧可預覽也印，不要正式部署漏掉。
+ * subcommand：測試用，不給就真的去找
  */
-function isPreview(env = process.env) {
+function isPreview(env = process.env, { subcommand } = {}) {
   const cmd = String(env.WRANGLER_COMMAND || '').trim().toLowerCase()
   if (cmd && cmd !== 'deploy') return true
+  if (cmd === 'deploy') {
+    const sub = subcommand !== undefined ? subcommand : wranglerSubcommand()
+    if (sub === 'preview' || sub === 'versions upload') return true
+  }
   return String(env.PAGES_ENVIRONMENT || '').trim().toLowerCase() === 'preview'
 }
 
@@ -94,7 +103,7 @@ function runInit(args, { cwd, out }) {
 /**
  * @returns {Promise<number>} exit code。build 裡那一步一律 0。
  */
-async function main(argv = process.argv.slice(2), { env = process.env, cwd = process.cwd(), out = console.log, apiUrl } = {}) {
+async function main(argv = process.argv.slice(2), { env = process.env, cwd = process.cwd(), out = console.log, apiUrl, subcommand } = {}) {
   const args = parseArgs(argv)
   const api = apiUrl || env.YB_CHINA_OPTIMIZER_API_URL || undefined
   if (args.help) {
@@ -115,7 +124,7 @@ async function main(argv = process.argv.slice(2), { env = process.env, cwd = pro
 
   // build 裡那一步：只在 CI 裡出聲；任何錯都吞掉
   try {
-    if (!inCi(env) || isPreview(env)) return 0
+    if (!inCi(env) || isPreview(env, { subcommand })) return 0
     await showStatus({ projectId: args.project, origin: args.origin, env, out, apiUrl: api })
   } catch {
     try {
