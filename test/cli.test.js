@@ -166,3 +166,12 @@ test('previews and local wrangler runs stay silent; production deploys print', a
   await main(['--project', ID], { env: { WORKERS_CI: '1', WRANGLER_COMMAND: 'deploy' }, out: loud, apiUrl: base })
   assert.match(loud.text(), /The 21YunBox Optimizer delivers this site in mainland China\./)
 })
+
+test('Workers Builds preview via `wrangler preview` (WRANGLER_COMMAND=deploy) stays silent', async () => {
+  seen.length = 0
+  const out = capture()
+  const code = await main(['--project', ID], { env: { WORKERS_CI: '1', WRANGLER_COMMAND: 'deploy' }, out, apiUrl: base, subcommand: 'preview' })
+  assert.equal(code, 0)
+  assert.equal(out.text(), '')
+  assert.equal(seen.length, 0)
+})
